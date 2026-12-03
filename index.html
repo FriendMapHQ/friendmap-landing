@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="FriendMap helps you find your people nearby. Discover local communities, find people to hang out with, and meet up in real life." />
+  <meta name="description" content="Find weekly meetups at cafés and venues near you, and meet new people in real life." />
   <title>FriendMap — Find Your People Nearby</title>
   <link rel="icon" href="/favicon.ico" sizes="48x48" />
   <link rel="icon" type="image/png" href="/icon-192.png" sizes="192x192" />
@@ -104,13 +104,8 @@
     .mini-map::before { content: ''; position: absolute; left: -10%; top: 55%; width: 120%; height: 10px; background: #fff; transform: rotate(-14deg); opacity: 0.9; }
     .mini-map::after { content: ''; position: absolute; left: 30%; top: -10%; width: 12px; height: 130%; background: #BFE0F5; transform: rotate(18deg); }
     .mini-map svg { position: absolute; width: 22px; height: 30px; z-index: 1; }
-    .create-btn { background: #43A047; color: #fff; font-weight: 700; font-size: 0.85rem; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 14px rgba(67,160,71,0.3); }
-    .cursor { position: absolute; width: 22px; height: 22px; right: 18%; bottom: 8px; }
-    .coffee-card { background: #fff; border-radius: 14px; box-shadow: 0 8px 22px rgba(0,0,0,0.10); padding: 12px 14px; display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 0.85rem; }
-    .coffee-card span { font-size: 1.5rem; }
-    .vote { display: flex; gap: 8px; }
-    .vote span { padding: 10px 20px; border-radius: 12px; font-weight: 700; font-size: 0.95rem; border: 1.5px solid var(--border); background: #fff; }
-    .vote span.on { background: var(--yellow); border-color: #E5B82F; }
+    .going-btn { background: var(--yellow); color: var(--ink); font-weight: 800; font-size: 0.9rem; padding: 11px 22px; border-radius: 999px; box-shadow: 0 6px 14px rgba(200,150,0,0.3); }
+    .cursor { position: absolute; width: 22px; height: 22px; right: 22%; bottom: 14px; }
     .high-five { width: 120px; height: 92px; }
     .step-visual .sparkle { width: 20px; height: 32px; }
 
@@ -123,6 +118,13 @@
     .lockup .nowrap { white-space: nowrap; }
     .download p { font-size: 1.15rem; font-weight: 500; margin-bottom: 26px; }
     .download .stores { justify-content: center; }
+
+    /* FOR VENUES */
+    .venues-band { padding: 56px 0 16px; }
+    .venues-card { max-width: 720px; margin: 0 auto; background: #fff; border: 1.5px solid var(--border); border-radius: 28px; padding: 30px 24px; text-align: center; }
+    .venues-card h2 { font-size: clamp(1.6rem, 5vw, 2rem); font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+    .venues-card p { color: var(--ink-mid); margin: 8px 0 20px; }
+    .venues-card a { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; padding: 14px 26px; border-radius: 999px; }
 
     /* FOOTER */
     footer { padding: 28px 0 40px; text-align: center; }
@@ -180,7 +182,7 @@
       <a href="#" class="logo"><img src="FriendMapLogo.jpeg" alt="" /><span>FriendMap</span></a>
       <div class="nav-links">
         <a href="#how">How it works</a>
-        <a href="pro/" class="keep">For venues</a>
+        <a href="venues/" class="keep">For venues</a>
         <a href="#download" class="nav-btn">Download</a>
       </div>
     </div>
@@ -197,7 +199,7 @@
         <svg class="sparkle l"><use href="#sparkle"/></svg>
         <svg class="sparkle r"><use href="#sparkle"/></svg>
         <h1>Find your people here.</h1>
-        <p>Discover local communities on FriendMap and find people nearby to hang out with.</p>
+        <p>Weekly meetups at cafés and places near you. Same day, same time, every week. Just turn up.</p>
         <div class="stores">
           <a class="store" href="https://apps.apple.com/app/id6762519026">
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
@@ -215,17 +217,17 @@
           </div>
           <div class="perk">
             <svg viewBox="0 0 32 32"><path d="M16 29s9-9.5 9-16a9 9 0 0 0-18 0c0 6.5 9 16 9 16z" class="fill"/><circle cx="16" cy="13" r="3.5" fill="#fff"/></svg>
-            Discover nearby communities
+            Find meetups nearby
           </div>
           <div class="perk">
             <svg viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="22" rx="4" class="fill"/><path d="M4 13h24M10 3v6M22 3v6"/><path d="M10 18h.01M16 18h.01M22 18h.01M10 23h.01M16 23h.01" stroke-width="3"/></svg>
-            Join meetups
+            Just turn up
           </div>
         </div>
       </div>
 
       <div class="hero-art">
-        <img src="phone-screenshot.png" alt="The FriendMap map showing communities around Carlow" />
+        <img src="phone-screenshot.png" alt="The FriendMap map showing meetups around Carlow" />
       </div>
     </div>
   </section>
@@ -239,7 +241,7 @@
         <p class="eyebrow">Why I built FriendMap</p>
         <h2>Your people are out there. They're just hard to find.</h2>
         <p>We're more connected online than ever, but finding those same people nearby is still surprisingly hard.</p>
-        <p>FriendMap helps you discover local communities and start real conversations nearby, then takes the awkwardness out of organising, so those conversations naturally turn into real-world meetups.</p>
+        <p>FriendMap puts weekly meetups at local cafés and venues on a map, so meeting new people is as simple as turning up.</p>
         <div class="founder">
           <img src="founder.png" alt="" />
           <div><b>Lucas Strelcov</b><span>Founder · Built in Ireland 🇮🇪</span></div>
@@ -265,8 +267,8 @@
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
-          <h3>Discover</h3>
-          <p>Browse communities on the map and find other people nearby to meet with.</p>
+          <h3>Find a meetup</h3>
+          <p>Open the map and see weekly meetups at places near you.</p>
           <div class="step-visual">
             <div class="mini-map">
               <svg style="left:22%;top:30%"><use href="#pin"/></svg>
@@ -277,33 +279,17 @@
         </div>
         <div class="step">
           <div class="step-num">2</div>
-          <h3>Create your own</h3>
-          <p>Start your own community, or join one that's already there.</p>
+          <h3>Say you're going</h3>
+          <p>Tap "I'm going" and get a reminder before it starts.</p>
           <div class="step-visual">
-            <span class="create-btn">+ Create community</span>
+            <span class="going-btn">I'm going</span>
             <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#fff" stroke="#15161D" stroke-width="1.6" stroke-linejoin="round"/></svg>
           </div>
         </div>
         <div class="step">
           <div class="step-num">3</div>
-          <h3>Get a meetup idea</h3>
-          <p>Once a community has 3 members, FriendMap suggests a casual meetup.</p>
-          <div class="step-visual">
-            <div class="coffee-card"><span>☕</span>Coffee this weekend?</div>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">4</div>
-          <h3>Vote together</h3>
-          <p>Pick a day, time and place that works for everyone.</p>
-          <div class="step-visual">
-            <div class="vote"><span class="on">Sat</span><span>Sun</span></div>
-          </div>
-        </div>
-        <div class="step">
-          <div class="step-num">5</div>
-          <h3>Meet in real life</h3>
-          <p>Turn online connections into real-life friendships.</p>
+          <h3>Turn up</h3>
+          <p>Look for the FriendMap sign on the table, and say hello.</p>
           <div class="step-visual">
             <svg class="high-five" viewBox="0 0 120 92" aria-hidden="true">
               <g stroke="#F7CD4A" stroke-width="3" stroke-linecap="round"><line x1="60" y1="2" x2="60" y2="10"/><line x1="46" y1="6" x2="50" y2="13"/><line x1="74" y1="6" x2="70" y2="13"/></g>
@@ -317,7 +303,7 @@
           </div>
         </div>
       </div>
-      <p class="swipe-hint">Swipe to see all 5 steps →</p>
+      <p class="swipe-hint">Swipe to see all 3 steps →</p>
     </div>
   </section>
 
@@ -340,10 +326,21 @@
     </div>
   </section>
 
+  <!-- FOR VENUES -->
+  <section class="venues-band">
+    <div class="wrap">
+      <div class="venues-card">
+        <h2>Run a café or venue?</h2>
+        <p>Fill your quiet hours with a free weekly meetup.</p>
+        <a href="venues/">Put your venue on the map →</a>
+      </div>
+    </div>
+  </section>
+
   <footer>
     <div class="wrap">
       <div class="footer-links">
-        <a href="pro/">FriendMap for venues</a>
+        <a href="venues/">FriendMap for venues</a>
         <a href="https://friendmaphq.github.io/friendmap-privacy/">Privacy Policy</a>
         <a href="mailto:friendmap.app@proton.me">Contact</a>
       </div>

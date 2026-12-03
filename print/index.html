@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Print your FriendMap cards</title>
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <!--
+    A venue's cards to print, linked from the email it gets once it's on the
+    map (friendmap-backend-clean, controllers/venueRequestController.js):
+      /print/?c=<community id>&f=tent|card|poster
+    The cards are drawn by the same code as the app's "Print a QR code"
+    (FriendMapMobile, utils/venuePoster.js), so they look the same. Keep the
+    two in step if the design changes. The QR code opens friendmap.app/v/?c=<id>.
+  -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <style>
+    html, body { margin: 0; padding: 0; }
+    body { font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; background: #EEE; color: #15161D; }
+    .toolbar { position: sticky; top: 0; z-index: 10; background: #F7CD4A; padding: 12px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+    .toolbar a.tab { text-decoration: none; color: #15161D; font-weight: 700; font-size: 15px; padding: 8px 14px; border-radius: 999px; }
+    .toolbar a.tab.on { background: #fff; }
+    .toolbar button { border: none; background: #15161D; color: #fff; font-weight: 800; font-size: 15px; padding: 10px 22px; border-radius: 999px; cursor: pointer; }
+    .note { text-align: center; color: #555; font-size: 14px; margin: 14px 16px 0; }
+    .holder { margin: 16px auto 32px; box-shadow: 0 6px 24px rgba(0,0,0,0.15); background: #fff; }
+    .error { text-align: center; margin: 60px 16px; font-size: 17px; }
+    @media print {
+      @page { size: A4 portrait; margin: 0; }
+      body { background: #fff; }
+      .toolbar, .note { display: none; }
+      /* The sheet is drawn 595 × 842 (A4 in points); A4 prints about 794 × 1122 CSS pixels, so a hair under to stay on one page */
+      .holder { margin: 0; box-shadow: none; zoom: 1.333 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="page"></div>
+  <script>
+
+const posterLink = (communityId) => `https://friendmap.app/v/?c=${encodeURIComponent(communityId)}`;
+
+// The QR code's squares: { size, dark(row, col) }. 'M' error correction
+// still scans with a smudge or a crease from folding.
+function qrMatrix(text) {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  return { size: qr.getModuleCount(), dark: (row, col) => qr.isDark(row, col) };
+}
+
+// One SVG path drawing every dark square, in a box `size` squares wide
+function qrPath({ size, dark }) {
+  let d = '';
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
+      if (dark(row, col)) d += `M${col} ${row}h1v1h-1z`;
+    }
+  }
+  return d;
+}
+
+// A4 in points (1/72 inch), which is what the PDF is made in
+const A4 = { width: 595, height: 842 };
+const A6 = { width: A4.width / 2, height: A4.height / 2 };
+
+const POSTER_FORMATS = {
+  poster: { label: 'Poster', note: 'One A4 poster for a wall or window', headline: 'Find your people here' },
+  tent: { label: 'Table tent', note: 'Two to an A4 sheet: cut, then fold in half', headline: 'Fancy meeting new people?' },
+  card: { label: 'Counter card', note: 'Four to an A4 sheet: cut along the lines', headline: 'Fancy meeting new people?' },
+};
+const POSTER_PAGE = A4;
+
+const YELLOW = '#F7CD4A';
+const GOLD = '#B8860B';
+const INK = '#15161D';
+
+const escapeHtml = (text) =>
+  String(text ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// The QR code with a white margin round it (scanners need one), `px` wide
+function qrSvg(matrix, px) {
+  const quiet = 2;
+  const box = matrix.size + quiet * 2;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${px}" height="${px}" viewBox="${-quiet} ${-quiet} ${box} ${box}" shape-rendering="crispEdges"><rect x="${-quiet}" y="${-quiet}" width="${box}" height="${box}" fill="#fff"/><path d="${qrPath(matrix)}" fill="#000"/></svg>`;
+}
+
+// Three short yellow strokes fanning out, like the code is lighting up
+function sparkle(px, flip) {
+  return `<svg width="${px}" height="${px * 1.6}" viewBox="0 0 20 32" style="${flip ? 'transform:scaleX(-1)' : ''}">
+    <g stroke="${YELLOW}" stroke-width="3" stroke-linecap="round">
+      <line x1="16" y1="5" x2="7" y2="1"/><line x1="16" y1="16" x2="4" y2="16"/><line x1="16" y1="27" x2="7" y2="31"/>
+    </g></svg>`;
+}
+
+const PHONE_ICON = (px) =>
+  `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="11" y1="18" x2="13" y2="18"/></svg>`;
+const CALENDAR_ICON = (px) =>
+  `<svg width="${px}" height="${px}" viewBox="0 0 24 24" fill="none" stroke="${GOLD}" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="3"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="3" x2="8" y2="7"/><line x1="16" y1="3" x2="16" y2="7"/></svg>`;
+
+// The soft yellow wave along the bottom
+function wave(width, height) {
+  return `<svg class="wave" width="${width}" height="${height}" viewBox="0 0 100 40" preserveAspectRatio="none">
+    <path d="M0 14 C 30 0, 60 26, 100 8 L100 40 L0 40 Z" fill="${YELLOW}"/></svg>`;
+}
+
+// One face: logo, headline, "Join our community", its meetup, the QR code
+// with "Scan to join", and the wave. `s` scales it (1 = the A4 poster, 0.5 =
+// an A6 face). The venue's name isn't on it — it's up in the venue itself,
+// and a long name would crowd the design.
+function face({ headline, meetup, matrix }, s, { width, height }) {
+  const waveHeight = 130 * s;
+  return `
+  <div class="face" style="width:${width}px;height:${height}px">
+    <div class="main" style="padding:${40 * s}px ${44 * s}px 0;height:${height - waveHeight * 0.55}px">
+      <div class="brand" style="gap:${10 * s}px">
+        <img src="../icon-192.png" style="width:${46 * s}px;height:${46 * s}px;border-radius:${11 * s}px" />
+        <span style="font-size:${30 * s}px">FriendMap</span>
+      </div>
+      <div class="intro">
+        <div class="headline" style="font-size:${56 * s}px">${escapeHtml(headline)}</div>
+        <div class="venue" style="font-size:${18 * s}px;margin-top:${16 * s}px">Join our community on <b>FriendMap</b></div>
+        ${meetup ? `<div class="meetup" style="font-size:${15 * s}px;margin-top:${8 * s}px;gap:${6 * s}px">${CALENDAR_ICON(17 * s)}<span>${escapeHtml(meetup)}</span></div>` : ''}
+      </div>
+      <div class="qrrow" style="gap:${14 * s}px">
+        ${sparkle(34 * s, false)}
+        <div class="qr" style="padding:${10 * s}px;border-radius:${20 * s}px;border-width:${5 * s}px">${qrSvg(matrix, 190 * s)}</div>
+        ${sparkle(34 * s, true)}
+      </div>
+      <div class="pill" style="font-size:${19 * s}px;padding:${9 * s}px ${22 * s}px;gap:${8 * s}px;margin-top:${-8 * s}px">
+        ${PHONE_ICON(20 * s)}<span>Scan to join</span>
+      </div>
+    </div>
+    ${wave(width, waveHeight)}
+  </div>`;
+}
+
+/**
+ * The A4 sheet to print, as HTML (expo-print turns it into a PDF).
+ * @param {'poster'|'tent'|'card'} format
+ * @param {{ communityId: string, meetup?: string|null }} venue
+ *   meetup: when it is, e.g. "Every Thursday at 18:00"
+ */
+function posterHtml(format, { communityId, meetup }) {
+  const content = { headline: POSTER_FORMATS[format].headline, meetup, matrix: qrMatrix(posterLink(communityId)) };
+
+  let sheet;
+  let lines = '';
+  if (format === 'poster') {
+    sheet = face(content, 1, A4);
+  } else if (format === 'tent') {
+    // Two tents side by side, each a strip the height of the sheet: the top
+    // face upside down, so folded across the middle it stands up and reads
+    // the same from both sides of the table
+    const tent = `<div class="tent"><div class="flip">${face(content, 0.5, A6)}</div>${face(content, 0.5, A6)}</div>`;
+    sheet = `<div class="row">${tent}${tent}</div>`;
+    lines = `<div class="cut-v"></div><div class="fold"><span>fold</span></div>`;
+  } else {
+    // Four cards, two by two
+    const row = `<div class="row">${face(content, 0.5, A6)}${face(content, 0.5, A6)}</div>`;
+    sheet = row + row;
+    lines = `<div class="cut-v"></div><div class="cut-h"></div>`;
+  }
+
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  html, body { margin: 0; padding: 0; }
+  body { width: ${A4.width}px; height: ${A4.height}px; overflow: hidden; position: relative; background: #fff;
+         font-family: -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color: ${INK};
+         -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .row { display: flex; }
+  .tent { display: flex; flex-direction: column; }
+  .flip { transform: rotate(180deg); }
+  .face { position: relative; overflow: hidden; background: #fff; }
+  .main { box-sizing: border-box; display: flex; flex-direction: column; align-items: center;
+          justify-content: space-between; text-align: center; position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; }
+  .brand span { font-weight: 800; letter-spacing: -0.5px; }
+  .headline { font-weight: 900; line-height: 1.02; letter-spacing: -1px; max-width: 92%; }
+  .intro { display: flex; flex-direction: column; align-items: center; }
+  .venue { color: #444; line-height: 1.35; max-width: 92%; }
+  .venue b { color: ${INK}; font-weight: 800; }
+  .meetup { display: flex; align-items: center; justify-content: center; color: ${GOLD}; font-weight: 700; }
+  .qrrow { display: flex; align-items: center; }
+  .qr { border-style: solid; border-color: ${YELLOW}; background: #fff; line-height: 0; }
+  .pill { display: flex; align-items: center; background: ${YELLOW}; border-radius: 999px; font-weight: 800;
+          position: relative; z-index: 2; }
+  .wave { position: absolute; left: 0; bottom: 0; display: block; }
+  .cut-v { position: absolute; top: 0; bottom: 0; left: ${A4.width / 2}px; border-left: 1px dashed #999; z-index: 5; }
+  .cut-h { position: absolute; left: 0; right: 0; top: ${A4.height / 2}px; border-top: 1px dashed #999; z-index: 5; }
+  .fold { position: absolute; left: 0; right: 0; top: ${A4.height / 2}px; border-top: 1px dotted #bbb; z-index: 5; }
+  .fold span { position: absolute; right: 4px; top: -9px; font-size: 7px; color: #999; background: ${YELLOW}; padding: 0 2px; }
+</style></head>
+<body>${sheet}${lines}</body></html>`;
+}
+
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var communityId = params.get('c') || '';
+      var format = POSTER_FORMATS[params.get('f')] ? params.get('f') : 'tent';
+      var page = document.getElementById('page');
+      if (!/^[a-f0-9]{24}$/i.test(communityId)) {
+        page.innerHTML = '<p class="error">This link isn\'t complete. Please use the link in your email, or contact friendmap.app@proton.me.</p>';
+        return;
+      }
+
+      // The app's sheet, with its page styles moved onto .sheet so it sits in this page
+      var html = posterHtml(format, { communityId: communityId, meetup: 'Meetup every week' });
+      var css = html.match(/<style>([\s\S]*?)<\/style>/)[1]
+        .replace(/@page[^}]*}/, '')
+        .replace(/html, body \{[^}]*}/, '')
+        .replace('body {', '.sheet {');
+      var sheet = html.match(/<body>([\s\S]*)<\/body>/)[1];
+
+      var tabs = ['tent', 'card', 'poster'].map(function (f) {
+        return '<a class="tab' + (f === format ? ' on' : '') + '" href="?c=' + communityId + '&f=' + f + '">' + POSTER_FORMATS[f].label + 's</a>';
+      }).join('');
+      page.innerHTML =
+        '<style>' + css + '</style>' +
+        '<div class="toolbar">' + tabs + '<button type="button" onclick="window.print()">Print</button></div>' +
+        '<p class="note">' + POSTER_FORMATS[format].note + '. Print on A4 at 100% ("actual size").</p>' +
+        '<div class="holder" id="holder"><div class="sheet">' + sheet + '</div></div>';
+
+      // On screen, shrink the sheet to fit the window
+      var holder = document.getElementById('holder');
+      function fit() {
+        var scale = Math.min(1, (window.innerWidth - 32) / POSTER_PAGE.width);
+        holder.style.width = POSTER_PAGE.width + 'px';
+        holder.style.zoom = scale;
+      }
+      fit();
+      window.addEventListener('resize', fit);
+    })();
+  </script>
+</body>
+</html>
