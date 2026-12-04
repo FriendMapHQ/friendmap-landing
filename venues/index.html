@@ -91,10 +91,9 @@
     .row > div { flex: 1; min-width: 0; }
     label { display: block; font-size: 0.875rem; font-weight: 600; margin-bottom: 6px; padding-left: 6px; }
     label small { font-weight: 500; color: var(--ink-mid); }
-    input, select, textarea { width: 100%; padding: 13px 16px; border-radius: 16px; border: 1.5px solid #E6DFC8; font-family: 'Inter', sans-serif; font-size: 1rem; color: var(--ink); outline: none; background: var(--cream); transition: border-color 0.15s ease; -webkit-appearance: none; appearance: none; }
+    input, select { width: 100%; padding: 13px 16px; border-radius: 16px; border: 1.5px solid #E6DFC8; font-family: 'Inter', sans-serif; font-size: 1rem; color: var(--ink); outline: none; background: var(--cream); transition: border-color 0.15s ease; -webkit-appearance: none; appearance: none; }
     select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2315161D' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
-    textarea { resize: vertical; min-height: 84px; }
-    input:focus, select:focus, textarea:focus { border-color: var(--ink); }
+    input:focus, select:focus { border-color: var(--ink); }
     .btn { display: flex; align-items: center; justify-content: center; width: 100%; padding: 16px 22px; border-radius: 999px; border: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.05rem; background: var(--ink); color: #fff; transition: transform 0.15s ease; margin-top: 4px; }
     .btn:active { transform: scale(0.97); }
     .btn:disabled { opacity: 0.6; cursor: default; }
@@ -280,10 +279,6 @@
               <label for="phone">Phone <small>(optional)</small></label>
               <input type="tel" id="phone" maxlength="30" autocomplete="tel" />
             </div>
-            <div>
-              <label for="note">Anything else? <small>(optional)</small></label>
-              <textarea id="note" maxlength="1000" placeholder="e.g. which table the group can use"></textarea>
-            </div>
             <!-- Honeypot: hidden from people, bots fill it in and are quietly ignored -->
             <div hidden aria-hidden="true"><label for="website">Website</label><input type="text" id="website" tabindex="-1" autocomplete="off" /></div>
             <!-- Cloudflare Turnstile: the "I'm not a robot" check. Usually passes on its own;
@@ -355,7 +350,6 @@
           contactName: value('contactName'),
           email: value('email'),
           phone: value('phone'),
-          note: value('note'),
           website: value('website'),
           turnstile: robotCheck(),
         };
