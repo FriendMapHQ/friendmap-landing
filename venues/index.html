@@ -268,6 +268,10 @@
               </div>
             </div>
             <div>
+              <label for="meetupName">What's the meetup? <small>(optional)</small></label>
+              <input type="text" id="meetupName" maxlength="20" placeholder="e.g. Board Game Night" />
+            </div>
+            <div>
               <label for="contactName">Your name</label>
               <input type="text" id="contactName" maxlength="60" autocomplete="name" required />
             </div>
@@ -347,6 +351,7 @@
           address: value('address'),
           dayOfWeek: value('day'),
           time: value('time'),
+          meetupName: value('meetupName'),
           contactName: value('contactName'),
           email: value('email'),
           phone: value('phone'),
