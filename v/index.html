@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <!--
-    Where a FriendMap Pro venue's printed QR code leads: friendmap.app/v/?c=<community id>
+    Where a venue's printed QR code leads: friendmap.app/v/?c=<community id>
     (made in the app, FriendMapMobile utils/venuePoster.js). Opens the app on
     the venue's popup on the map (friendmap://map?venue=<id>), or the store
     for someone who hasn't got it. Printed posters depend on this address, so
@@ -20,7 +20,7 @@
     The venue card comes from the backend (GET /communities/<id>/invite). The
     page works without it: the backend can take a moment to wake up, so the
     card simply appears once it answers.
-    Same look as the home and Pro pages.
+    Same look as the home and venues pages.
   -->
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -138,7 +138,7 @@
     </div>
 
     <h1>Your community is <span class="underlined">waiting.<svg viewBox="0 0 200 12" preserveAspectRatio="none" aria-hidden="true"><path d="M3 8C50 3 120 2 197 5" stroke="#F7CD4A" stroke-width="5" stroke-linecap="round" fill="none"/></svg></span></h1>
-    <p class="lead">You&rsquo;ve been invited to join <b id="leadName">a community</b> on FriendMap. Chat with the people who come here, and join their weekly meetup.</p>
+    <p class="lead">You&rsquo;ve been invited to the weekly meetup at <b id="leadName">this venue</b> on FriendMap. See when it&rsquo;s on, tap Join meetup, and see who else is coming.</p>
 
     <div class="card" id="card" hidden>
       <div class="card-pic" id="cardPic"><svg><use href="#star-pin"/></svg></div>
